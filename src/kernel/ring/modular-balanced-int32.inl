@@ -15,13 +15,13 @@
 
 #define NORMALISE(x)				\
 {						\
-    if (x < _mhalfp) x += _p;		\
-    else if (x > _halfp) x -= _p;		\
+    x += ((x) < _mhalfp) ? _p : 0;		\
+    x -= ((x) > _halfp) ? _p : 0;		\
 }
 
 #define NORMALISE_HI(x)				\
 {						\
-    if (x > _halfp) x -= _p;		\
+    x -= ((x) > _halfp) ? _p : 0;		\
 }
 
 namespace Givaro

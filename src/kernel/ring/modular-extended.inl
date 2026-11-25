@@ -11,6 +11,13 @@
 #define __GIVARO_MODULAR_EXTENDED_INL
 #include <recint/recint.h>
 
+// Reduce to [0, p)
+#define REDUCE(x)				\
+{						\
+    x += ((x) >= _p) ? _negp : 0;		\
+    x += ((x) < 0) ? _p : 0;		\
+}
+
 namespace Givaro {
 
     // ----------------
@@ -188,10 +195,7 @@ namespace Givaro {
 #else /* fallback */
         return r = static_cast<float>(fmod(static_cast<double>(a)* static_cast<int64_t>(b),static_cast<double>(_p)));
 #endif
-        if(r >= _p)
-            r-= _p;
-        else if(r < 0)
-            r += _p;
+        REDUCE(r);
 #ifndef NDEBUG
         assert((r < _p) && (r >= 0));
 #endif
@@ -211,20 +215,14 @@ namespace Givaro {
         q = std::floor(abh*_invp);
         pql = fma (-q, _p, abh);
         r = abl + pql;
-        if(r >= _p)
-            r-= _p;
-        else if(r < 0)
-            r += _p;
+        REDUCE(r);
 #elif defined __SSE_MATH__ /* use mult_dekker if fp arith is done with SSE */
         Element abh, abl, pql, pqh, q;
         mult_dekker(a, b, abh, abl);
         q = std::floor(abh*_invp);
         mult_dekker(-q, _p, pqh, pql);
         r = (abh + pqh) + (abl + pql);
-        if(r >= _p)
-            r-= _p;
-        else if(r < 0)
-            r += _p;
+        REDUCE(r);
 #else /* fallback */
         RecInt::ruint<6> ari(a);
         RecInt::ruint<6> bri(b);
@@ -261,10 +259,7 @@ namespace Givaro {
 #else /* fallback */
         a = static_cast<float>(fmod(static_cast<double>(a),static_cast<double>(_p)));
 #endif
-        if(a >= _p)
-            a-= _p;
-        else if(a < 0)
-            a += _p;
+        REDUCE(a);
 #ifndef NDEBUG
         assert((a < _p) && (a >= 0));
 #endif
@@ -288,10 +283,7 @@ namespace Givaro {
 #else /* fallback */
         a = fmod(a,_p);
 #endif
-        if(a >= _p)
-            a-= _p;
-        else if(a < 0)
-            a += _p;
+        REDUCE(a);
 #ifndef NDEBUG
         assert((a < _p) && (a >= 0));
 #endif
@@ -312,6 +304,8 @@ namespace Givaro {
     }
 
 } // Givaro
+
+#undef REDUCE
 
 #endif // __GIVARO_MODULAR_EXTENDED_INL
 /* -*- mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- */

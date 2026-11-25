@@ -168,21 +168,18 @@ namespace Givaro{
         }
         Element& add(Element& r, const Element& a, const Element& b) const {
             r = a + b;
-            if(r >= _p)
-                r += _negp;
+            r += (r >= _p) ? _negp : 0;
             return r;
         }
         Element& sub(Element& r, const Element& a, const Element& b) const {
+            const Element p = _p;
             r = a - b;
-            if(r < 0)
-                r += _p;
+            r += (r < 0) ? p : 0;
             return r;
         }
         Element& neg(Element& r, const Element& a) const {
-            r = -a;
-            if(r < 0)
-                r += _p;
-            return r;
+            const Element p = _p;
+            return r = ((a == 0) ? 0 : p) - a;
         }
         Element& inv(Element& x, const Element& y) const{
             invext(x,y,_p);

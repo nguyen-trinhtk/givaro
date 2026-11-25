@@ -19,6 +19,9 @@ namespace Givaro {
     template<typename T, \
     typename std::enable_if<(__VA_ARGS__), int>::type*>
 
+#define REDUCE_HI(x, p) (x += ((x) >= (p)) ? -(p) : 0)
+#define REDUCE_LO(x, p) (x += ((x) < 0) ? (p) : 0)
+
     // --------------------
     // ----- Initialisation
 
@@ -96,14 +99,16 @@ namespace Givaro {
     (Element &x, const Element &y, const Element &z) const
     {
         Compute_t tmp = Caster<Compute_t>(y) + Caster<Compute_t>(z);
-        return x = Caster<Element>(tmp<_pc?tmp:tmp-_pc);
+        return x = Caster<Element>(REDUCE_HI(tmp, _pc));
     }
 
     TMPL
     inline typename MOD::Element & MOD::sub
     (Element &x, const Element &y, const Element &z) const
     {
-        return x = (y>=z)? y-z:(Caster<Element>(_pc)-z)+y;
+        const Element p = Caster<Element>(_pc);
+        x = y - z;
+        return REDUCE_LO(x, p);
     }
 
     TMPL
@@ -124,7 +129,8 @@ namespace Givaro {
     inline typename MOD::Element & MOD::neg
     (Element &x, const Element &y) const
     {
-        return x = (y==Caster<Element>(0)?Caster<Element>(0):Caster<Element>(_pc)-y);
+        const Element p = Caster<Element>(_pc);
+        return x = ((y == Caster<Element>(0)) ? Caster<Element>(0) : p) - y;
     }
 
     TMPL
@@ -132,7 +138,7 @@ namespace Givaro {
     (Element &x, const Element &y) const
     {
         invext(x,y,Caster<Element>(_pc));
-        return (x<Caster<Element>(0) ? x+=Caster<Element>(_pc) : x);
+        return REDUCE_LO(x, Caster<Element>(_pc));
     }
 
     TMPL
@@ -140,16 +146,16 @@ namespace Givaro {
     (Element &x, const Element &y) const
     {
         Compute_t tmp = Caster<Compute_t>(x) + Caster<Compute_t>(y);
-        return x = Caster<Element>(tmp < _pc? tmp : tmp - _pc);
+        return x = Caster<Element>(REDUCE_HI(tmp, _pc));
     }
 
     TMPL
     inline typename MOD::Element & MOD::subin
     (Element &x, const Element &y) const
     {
-        if (x<y) x += (Caster<Element>(_pc)-y);
-        else     x -= y;
-        return x;
+        const Element p = Caster<Element>(_pc);
+        x -= y;
+        return REDUCE_LO(x, p);
     }
 
     TMPL
@@ -171,7 +177,8 @@ namespace Givaro {
     inline typename MOD::Element & MOD::negin
     (Element &x) const
     {
-        return x = (x==Caster<Element>(0)?Caster<Element>(0):Caster<Element>(_pc)-x);
+        const Element p = Caster<Element>(_pc);
+        return x = ((x == Caster<Element>(0)) ? Caster<Element>(0) : p) - x;
     }
 
     TMPL
@@ -234,6 +241,8 @@ namespace Givaro {
 #undef MOD
 #undef TMPL
 #undef COND_TMPL
+#undef REDUCE_HI
+#undef REDUCE_LO
 
 } // namespace Givaro
 

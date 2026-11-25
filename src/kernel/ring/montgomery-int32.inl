@@ -9,6 +9,11 @@
 
 #ifndef __GIVARO_mong32_INL
 #define __GIVARO_mong32_INL
+#include <algorithm>
+
+// Element is unsigned
+#define REDUCE_HI(x) (x = std::min<Element>((x), (x) - _p))
+#define REDUCE_LO(x) (x = std::min<Element>((x), (x) + _p))
 
 namespace Givaro {
 
@@ -20,14 +25,14 @@ namespace Givaro {
         // c0 += c;			/* c = 0 mod B */
         c0 = c + c0*_p;
         c0 >>= HALF_BITS32;
-        return (c0>=_p?c0-=_p:c0);
+        return REDUCE_HI(c0);
     }
     inline Montgomery<int32_t>::Element Montgomery<int32_t>::redcsal(const Element c) const
     {
         Element c0 = (Element)((c * _nim) & MASK32); 	/* -c/p mod B */
         c0 = c + c0 * _p; 		/* c = 0 mod B */
         c0 >>= HALF_BITS32;
-        return (c0>=_p?c0-=_p:c0);
+        return REDUCE_HI(c0);
     }
 
     inline Montgomery<int32_t>::Element& Montgomery<int32_t>::redc(Element& r, const Element c) const
@@ -38,7 +43,7 @@ namespace Givaro {
         r *= _p;
         r += c;
         r >>= HALF_BITS32;
-        return (r>=_p?r-=_p:r);
+        return REDUCE_HI(r);
     }
 
     inline Montgomery<int32_t>::Element& Montgomery<int32_t>::redcs(Element& r, const Element c) const
@@ -46,7 +51,7 @@ namespace Givaro {
         r = (Element)((c * _nim) & MASK32); 	/* -c/p mod B */
         r = c + r * _p; 		/* c = 0 mod B */
         r >>= HALF_BITS32;
-        return (r>=_p?r-=_p:r);
+        return REDUCE_HI(r);
     }
 
     inline Montgomery<int32_t>::Element& Montgomery<int32_t>::redcin(Element& r) const
@@ -55,14 +60,14 @@ namespace Givaro {
         c0 = (Element)((c0 * _nim) & MASK32); 	/* -c/p mod B */
         r += c0 * _p; 			/* c = 0 mod B */
         r >>= HALF_BITS32;
-        return (r>=_p?r-=_p:r);
+        return REDUCE_HI(r);
     }
     inline Montgomery<int32_t>::Element& Montgomery<int32_t>::redcsin(Element& r) const
     {
         Element c0 = (Element)((r * _nim) & MASK32); 	/* -c/p mod B */
         r += c0 * _p; 				/* c = 0 mod B */
         r >>= HALF_BITS32;
-        return (r>=_p?r-=_p:r);
+        return REDUCE_HI(r);
     }
 
 } // namespace Givaro
@@ -73,22 +78,22 @@ namespace Givaro {
 #define __GIVARO_MONTG32_MULIN(r,p,a) (redcin(r*=a))
 
 // r = a - b
-#define __GIVARO_MONTG32_SUB(r,p,a,b) ( r = (a>=b)? a-b: (p-b)+a )
+#define __GIVARO_MONTG32_SUB(r,p,a,b) ( r = (a) - (b), REDUCE_LO(r) )
 // r -= a
 //#define __GIVARO_MONTG32_SUBIN(r,p,a) { r -= a; r= (r < 0 ? r+p : r); }
-#define __GIVARO_MONTG32_SUBIN(r,p,a) { if (r<a) r+=(p-a); else r-=a; }
+#define __GIVARO_MONTG32_SUBIN(r,p,a) { r -= (a); REDUCE_LO(r); }
 
 // r = a+b
-#define __GIVARO_MONTG32_ADD(r,p,a,b) { r = (a+b); r= (r < p ? r : r-p); }
+#define __GIVARO_MONTG32_ADD(r,p,a,b) { r = (a+b); REDUCE_HI(r); }
 // r += a
-#define __GIVARO_MONTG32_ADDIN(r,p,a) { r += a;  r= (r < p ? r : r-p); }
+#define __GIVARO_MONTG32_ADDIN(r,p,a) { r += a;  REDUCE_HI(r); }
 
 // r <- a*b+c % p
-//#define __GIVARO_MONTG32_MULADD(r,p,a,b,c) { redc(r,a*b) += c; r= (r < p ? r : r-p); }
-#define __GIVARO_MONTG32_MULADD(r,p,a,b,c) { r = redcal(a*b) + c; r= (r < p ? r : r-p); }
+//#define __GIVARO_MONTG32_MULADD(r,p,a,b,c) { redc(r,a*b) += c; REDUCE_HI(r); }
+#define __GIVARO_MONTG32_MULADD(r,p,a,b,c) { r = redcal(a*b) + c; REDUCE_HI(r); }
 
 
-#define __GIVARO_MONTG32_MULADDIN(r,p,a,b) { r+=redcal(a*b); r= (r < p ? r : r-p); }
+#define __GIVARO_MONTG32_MULADDIN(r,p,a,b) { r+=redcal(a*b); REDUCE_HI(r); }
 
 #define __GIVARO_MONTG32_NEG(r,p,a) (r = (a == 0 ? 0 : p-a))
 #define __GIVARO_MONTG32_NEGIN(r,p) (r = (r == 0 ? 0 : p-r))
@@ -117,7 +122,8 @@ namespace Givaro {
     inline Montgomery<int32_t>::Element&
     Montgomery<int32_t>::neg (Element& r, const Element& a) const
     {
-        return __GIVARO_MONTG32_NEG(r,_p,a);
+        const Element p = _p;
+        return __GIVARO_MONTG32_NEG(r,p,a);
     }
 
     inline Montgomery<int32_t>::Element&
@@ -177,7 +183,8 @@ namespace Givaro {
     inline Montgomery<int32_t>::Element&
     Montgomery<int32_t>::negin (Element& r) const
     {
-        return __GIVARO_MONTG32_NEGIN(r,_p);
+        const Element p = _p;
+        return __GIVARO_MONTG32_NEGIN(r,p);
     }
 
     inline Montgomery<int32_t>::Element&
@@ -295,6 +302,9 @@ namespace Givaro {
     }
 
 } // namespace Givaro
+
+#undef REDUCE_HI
+#undef REDUCE_LO
 
 #endif // __GIVARO_mong32_INL
 /* -*- mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- */
