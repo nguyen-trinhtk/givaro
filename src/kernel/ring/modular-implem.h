@@ -310,7 +310,7 @@ namespace Givaro {
         }
 
         // -- Input: (z, <_p>)
-        inline std::istream& read (std::istream& s)
+        virtual std::istream& read (std::istream& s)
         {
             char ch;
             s >> std::ws >> ch;
@@ -325,7 +325,11 @@ namespace Givaro {
             if (ch != ',')
                 std::cerr << "GivBadFormat(Modular_implem::read: syntax error: no ',')) " << std::endl;
 
-            s >> std::ws >> _p;
+            typename std::conditional<(IS_INT(Residu_t) && sizeof(Residu_t) == 1), int32_t, Residu_t>::type p; // avoid interpreting 8bit moduli as char
+            s >> std::ws >> p;
+            _p = static_cast<Residu_t>(p);
+            _pc = static_cast<Compute_t>(_p);
+            assign(const_cast<Element&>(mOne), static_cast<Element>(_p - static_cast<Element>(1)));
 
             s >> std::ws >> ch;
             if (ch != ')')
