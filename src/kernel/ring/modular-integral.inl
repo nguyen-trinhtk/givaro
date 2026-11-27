@@ -139,6 +139,34 @@ namespace Givaro {
         return x = _reduce<Element, Residu_t>(x, _p);
     }
 
+    TMPL
+    inline typename MOD::Element& MOD::_reduce_product
+    (Element& r, const Compute_t x, const double xd) const
+    {
+        return _reduce_product(r, x, xd, std::integral_constant<bool, (sizeof(Compute_t) <= 8)>());
+    }
+
+    TMPL
+    inline typename MOD::Element& MOD::_reduce_product
+    (Element& r, const Compute_t x, const double xd, std::true_type) const
+    {
+        using R = typename std::make_unsigned<decltype(Residu_t(0) * Residu_t(0))>::type;
+        using U = typename std::conditional<(IS_UINT(Storage_t) && sizeof(Compute_t) > sizeof(R)), Compute_t, R>::type;
+        using Q = typename std::make_signed<U>::type;
+        const U p = static_cast<U>(_p);
+        U q = static_cast<U>(static_cast<Q>(xd * _dinvp));
+        U t = static_cast<U>(static_cast<U>(x) - q * p);
+        t = static_cast<U>(t - ((t >= p) ? p : 0));
+        return r = static_cast<Element>(t);
+    }
+
+    TMPL
+    inline typename MOD::Element& MOD::_reduce_product
+    (Element& r, const Compute_t x, const double, std::false_type) const
+    {
+        return r = Caster<Element>(x % _pc);
+    }
+
     // ------------------------
     // ----- Classic arithmetic
 
@@ -146,7 +174,11 @@ namespace Givaro {
     inline typename MOD::Element& MOD::mul
     (Element& r, const Element& a, const Element& b) const
     {
-        return r = Caster<Element>(Caster<Compute_t>(a)*Caster<Compute_t>(b) % _pc);
+        return _reduce_product(
+            r,
+            Caster<Compute_t>(a)*Caster<Compute_t>(b),
+            static_cast<double>(a)*static_cast<double>(b)
+        );
     }
 
     TMPL
@@ -221,7 +253,11 @@ namespace Givaro {
     inline typename MOD::Element& MOD::mulin
     (Element& r, const Element& a) const
     {
-        return r = Caster<Element>(Caster<Compute_t>(r)*Caster<Compute_t>(a) % _pc);
+        return _reduce_product(
+            r,
+            Caster<Compute_t>(r)*Caster<Compute_t>(a),
+            static_cast<double>(r)*static_cast<double>(a)
+        );
     }
 
     TMPL
@@ -294,50 +330,70 @@ namespace Givaro {
     inline typename MOD::Element& MOD::axpy
     (Element& r, const Element& a, const Element& b, const Element& c) const
     {
-        return r = Caster<Element>((Caster<Compute_t>(a)*Caster<Compute_t>(b)
-                                    + Caster<Compute_t>(c)) % _pc);
+        return _reduce_product(
+            r,
+            Caster<Compute_t>(a)*Caster<Compute_t>(b) + Caster<Compute_t>(c),
+            static_cast<double>(a)*static_cast<double>(b) + static_cast<double>(c)
+        );
     }
 
     TMPL
     inline typename MOD::Element& MOD::axpyin
     (Element& r, const Element& a, const Element& b) const
     {
-        return r = Caster<Element>((Caster<Compute_t>(a)*Caster<Compute_t>(b)
-                                    + Caster<Compute_t>(r)) % _pc);
+        return _reduce_product(
+            r,
+            Caster<Compute_t>(a)*Caster<Compute_t>(b) + Caster<Compute_t>(r),
+            static_cast<double>(a)*static_cast<double>(b) + static_cast<double>(r)
+        );
     }
 
     TMPL
     inline typename MOD::Element& MOD::maxpy
     (Element& r, const Element& a, const Element& b, const Element& c) const
     {
-        r = Caster<Element>((Caster<Compute_t>(a) * Caster<Compute_t>(b)
-                             + (_pc - Caster<Compute_t>(c))) % _pc);
-        return r = negin(r);
+        Element t;
+        _reduce_product(
+            t,
+            Caster<Compute_t>(a)*Caster<Compute_t>(b) + (_pc - Caster<Compute_t>(c)),
+            static_cast<double>(a)*static_cast<double>(b) + (static_cast<double>(_p) - static_cast<double>(c))
+        );
+        return r = negin(t);
     }
 
     TMPL
     inline typename MOD::Element& MOD::axmy
     (Element& r, const Element& a, const Element& b, const Element& c) const
     {
-        return r = Caster<Element>((Caster<Compute_t>(a)*Caster<Compute_t>(b)
-                                    + _pc-Caster<Compute_t>(c)) % _pc);
+        return _reduce_product(
+            r,
+            Caster<Compute_t>(a)*Caster<Compute_t>(b) + (_pc - Caster<Compute_t>(c)),
+            static_cast<double>(a)*static_cast<double>(b) + (static_cast<double>(_p) - static_cast<double>(c))
+        );
     }
 
     TMPL
     inline typename MOD::Element& MOD::maxpyin
     (Element& r, const Element& a, const Element& b) const
     {
-        r = Caster<Element>((Caster<Compute_t>(a)*Caster<Compute_t>(b)
-                             + _pc -Caster<Compute_t>(r)) % _pc);
-        return r = negin(r);
+        Element t;
+        _reduce_product(
+            t,
+            Caster<Compute_t>(a)*Caster<Compute_t>(b) + (_pc - Caster<Compute_t>(r)),
+            static_cast<double>(a)*static_cast<double>(b) + (static_cast<double>(_p) - static_cast<double>(r))
+        );
+        return r = negin(t);
     }
 
     TMPL
     inline typename MOD::Element& MOD::axmyin
     (Element& r, const Element& a, const Element& b) const
     {
-        return r = Caster<Element>((Caster<Compute_t>(a)*Caster<Compute_t>(b)
-                                    + _pc-Caster<Compute_t>(r)) % _pc);
+        return _reduce_product(
+            r,
+            Caster<Compute_t>(a)*Caster<Compute_t>(b) + (_pc - Caster<Compute_t>(r)),
+            static_cast<double>(a)*static_cast<double>(b) + (static_cast<double>(_p) - static_cast<double>(r))
+        );
     }
 
 #undef MOD

@@ -162,6 +162,26 @@ namespace Givaro {
                   } while (this->isZero(a));
                   return a;
               }
+
+              using Parent_t::read;
+              std::istream& read (std::istream& s) override
+              {
+                  Parent_t::read(s);
+                  _dinvp = _dinvp_of(_p);
+                  return s;
+              }
+
+          protected:
+              static double _dinvp_of (const Residu_t p)
+              {
+                  return (p == 0) ? 0.0 : (1.0 - 2 * std::numeric_limits<double>::epsilon()) / static_cast<double>(p);
+              }
+
+              double _dinvp = _dinvp_of(_p);
+
+              Element& _reduce_product (Element&, const Compute_t, const double) const;
+              Element& _reduce_product (Element&, const Compute_t, const double, std::true_type) const;
+              Element& _reduce_product (Element&, const Compute_t, const double, std::false_type) const;
           };
 } // Givaro
 
