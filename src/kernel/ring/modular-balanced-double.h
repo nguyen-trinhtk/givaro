@@ -47,7 +47,7 @@ namespace Givaro
 
         // ----- Constructors
         ModularBalanced()
-        : _p(0), _halfp(0), _mhalfp(0), _up(0.0)
+        : _p(0), _halfp(0), _mhalfp(0), _up(0.0), _invp(0.0)
         {}
 
         ModularBalanced(double p)
@@ -55,13 +55,14 @@ namespace Givaro
           , _halfp(std::floor(_p  / 2.f))
           , _mhalfp(_halfp - _p + 1.f)
           , _up(static_cast<uint32_t>(_p))
+          , _invp((1 - 2 * std::numeric_limits<Element>::epsilon()) / _p)
         {
             assert(_p >= minCardinality());
             assert(_p <= maxCardinality());
         }
 
         ModularBalanced(const Self_t& F)
-        : _p(F._p), _halfp(F._halfp), _mhalfp(F._mhalfp), _up(F._up)
+        : _p(F._p), _halfp(F._halfp), _mhalfp(F._mhalfp), _up(F._up), _invp(F._invp)
         {}
 
         // ----- Accessors
@@ -99,6 +100,7 @@ namespace Givaro
             _halfp = F._halfp;
             _mhalfp = F._mhalfp;
             _up = F._up;
+            _invp = F._invp;
             return *this;
         }
 
@@ -181,6 +183,9 @@ namespace Givaro
         Element _halfp;
         Element _mhalfp;
         uint64_t _up;
+        Element _invp;
+
+        Element& _reduce_product (Element&, Element) const;
     };
 }
 

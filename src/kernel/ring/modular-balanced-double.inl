@@ -27,12 +27,21 @@
 namespace Givaro
 {
 
+    inline ModularBalanced<double>::Element&
+    ModularBalanced<double>::_reduce_product(Element& r, Element x) const
+    {
+        Element q = __builtin_trunc(x * _invp);
+        x -= q * _p;
+        NORMALISE(x);
+        return r = x;
+    }
+
     //----- Classic arithmetic
 
     inline ModularBalanced<double>::Element&
     ModularBalanced<double>::mul(Element& r, const Element& a, const Element& b) const
     {
-        return reduce(r = a * b);
+        return _reduce_product(r, a * b);
     }
 
     inline ModularBalanced<double>::Element&
@@ -121,37 +130,37 @@ namespace Givaro
     inline ModularBalanced<double>::Element&
     ModularBalanced<double>::axpy(Element& r, const Element& a, const Element& x, const Element& y) const
     {
-        return reduce(r = a * x + y);
+        return _reduce_product(r, a * x + y);
     }
 
     inline ModularBalanced<double>::Element&
     ModularBalanced<double>::axpyin(Element& r, const Element& a, const Element& x) const
     {
-        return reduce(r += a * x);
+        return _reduce_product(r, r + a * x);
     }
 
     inline ModularBalanced<double>::Element&
     ModularBalanced<double>::axmy(Element& r, const Element& a, const Element& x, const Element& y) const
     {
-        return reduce(r = a * x - y);
+        return _reduce_product(r, a * x - y);
     }
 
     inline ModularBalanced<double>::Element&
     ModularBalanced<double>::axmyin(Element& r, const Element& a, const Element& x) const
     {
-        return reduce(r = a * x - r);
+        return _reduce_product(r, a * x - r);
     }
 
     inline ModularBalanced<double>::Element&
     ModularBalanced<double>::maxpy(Element& r, const Element& a, const Element& x, const Element& y) const
     {
-        return reduce(r = y - a * x);
+        return _reduce_product(r, y - a * x);
     }
 
     inline ModularBalanced<double>::Element&
     ModularBalanced<double>:: maxpyin(Element& r, const Element& a, const Element& x) const
     {
-        return reduce(r -= a * x);
+        return _reduce_product(r, r - a * x);
     }
 
     //----- Init

@@ -135,6 +135,23 @@ namespace Givaro
             return a;
         }
 
+        using Parent_t::read;
+        std::istream& read (std::istream& s) override {
+            Parent_t::read(s);
+            _invp = _invp_of(_pc);
+            return s;
+        }
+
+    protected:
+        static Compute_t _invp_of (const Compute_t p) {
+            return (p == 0) ? Compute_t(0) : (1 - 2 * std::numeric_limits<Compute_t>::epsilon()) / p;
+        }
+
+        static float _floor (float x) { return __builtin_floorf(x); }
+        static double _floor (double x) { return __builtin_floor(x); }
+
+        Compute_t _invp = _invp_of(_pc);
+        Element& _reduce_product (Element&, Compute_t) const;
     };
 
 } // Givaro
