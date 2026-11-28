@@ -167,8 +167,9 @@ namespace Givaro{
             return mulin(inv(r, b), a);
         }
         Element& add(Element& r, const Element& a, const Element& b) const {
+            const Element p = _p;
             r = a + b;
-            r += (r >= _p) ? _negp : 0;
+            r += (r >= p) ? -p : 0;
             return r;
         }
         Element& sub(Element& r, const Element& a, const Element& b) const {

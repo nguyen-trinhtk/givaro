@@ -12,10 +12,10 @@
 #include <recint/recint.h>
 
 // Reduce to [0, p)
-#define REDUCE(x)				\
+#define REDUCE(x, p)				\
 {						\
-    x += ((x) >= _p) ? _negp : 0;		\
-    x += ((x) < 0) ? _p : 0;		\
+    x += ((x) >= (p)) ? -(p) : 0;		\
+    x += ((x) < 0) ? (p) : 0;		\
 }
 
 namespace Givaro {
@@ -180,22 +180,27 @@ namespace Givaro {
                                 const typename ModularExtended<float>::Element& a,
                                 const typename ModularExtended<float>::Element& b) const {
 #ifdef FP_FAST_FMAF /* if available use fast fma */
+        const Element p = _p, invp = _invp;
         Element abh, abl, pql, q;
         abh = a * b;
         abl = fma(a, b, -abh);
-        q = std::floor(abh*_invp);
-        pql = fma (-q, _p, abh);
-        r = abl + pql;
+        q = std::floor(abh*invp);
+        pql = fma (-q, p, abh);
+        Element t = abl + pql;
+        REDUCE(t, p);
+        r = t;
 #elif defined __SSE_MATH__ /* use mult_dekker if fp arith is done with SSE */
+        const Element p = _p, invp = _invp;
         Element abh, abl, pql, pqh, q;
         mult_dekker(a, b, abh, abl);
-        q = std::floor(abh*_invp);
-        mult_dekker(-q, _p, pqh, pql);
-        r = (abh + pqh) + (abl + pql);
+        q = std::floor(abh*invp);
+        mult_dekker(-q, p, pqh, pql);
+        Element t = (abh + pqh) + (abl + pql);
+        REDUCE(t, p);
+        r = t;
 #else /* fallback */
         return r = static_cast<float>(fmod(static_cast<double>(a)* static_cast<int64_t>(b),static_cast<double>(_p)));
 #endif
-        REDUCE(r);
 #ifndef NDEBUG
         assert((r < _p) && (r >= 0));
 #endif
@@ -209,20 +214,24 @@ namespace Givaro {
                                  const typename ModularExtended<double>::Element& a,
                                  const typename ModularExtended<double>::Element& b) const {
 #ifdef FP_FAST_FMA /* if available use fast fma */
+        const Element p = _p, invp = _invp;
         Element abh, abl, pql, q;
         abh = a * b;
         abl = fma(a, b, -abh);
-        q = std::floor(abh*_invp);
-        pql = fma (-q, _p, abh);
-        r = abl + pql;
-        REDUCE(r);
+        q = std::floor(abh*invp);
+        pql = fma (-q, p, abh);
+        Element t = abl + pql;
+        REDUCE(t, p);
+        r = t;
 #elif defined __SSE_MATH__ /* use mult_dekker if fp arith is done with SSE */
+        const Element p = _p, invp = _invp;
         Element abh, abl, pql, pqh, q;
         mult_dekker(a, b, abh, abl);
-        q = std::floor(abh*_invp);
-        mult_dekker(-q, _p, pqh, pql);
-        r = (abh + pqh) + (abl + pql);
-        REDUCE(r);
+        q = std::floor(abh*invp);
+        mult_dekker(-q, p, pqh, pql);
+        Element t = (abh + pqh) + (abl + pql);
+        REDUCE(t, p);
+        r = t;
 #else /* fallback */
         RecInt::ruint<6> ari(a);
         RecInt::ruint<6> bri(b);
@@ -259,7 +268,7 @@ namespace Givaro {
 #else /* fallback */
         a = static_cast<float>(fmod(static_cast<double>(a),static_cast<double>(_p)));
 #endif
-        REDUCE(a);
+        REDUCE(a, _p);
 #ifndef NDEBUG
         assert((a < _p) && (a >= 0));
 #endif
@@ -283,7 +292,7 @@ namespace Givaro {
 #else /* fallback */
         a = fmod(a,_p);
 #endif
-        REDUCE(a);
+        REDUCE(a, _p);
 #ifndef NDEBUG
         assert((a < _p) && (a >= 0));
 #endif
