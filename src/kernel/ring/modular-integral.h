@@ -117,6 +117,13 @@ namespace Givaro {
               // void precomp_b (Compute_t& invb, const Element&) const
               // void precomp_b (Compute_t& invb, const Element&, const Compute_t& invp) const
               // Element& mul_precomp_b (Element&, const Element&, const Element&, const Compute_t& invb) const
+              //
+              // Element& axpy_precomp_b (Element&, const Element&, const Element&, const Element&, const Compute_t& invb) const
+              // Element& axpyin_precomp_b (Element&, const Element&, const Element&, const Compute_t& invb) const
+              // Element& maxpy_precomp_b (Element&, const Element&, const Element&, const Element&, const Compute_t& invb) const
+              // Element& maxpyin_precomp_b (Element&, const Element&, const Element&, const Compute_t& invb) const
+              // Element& axmy_precomp_b (Element&, const Element&, const Element&, const Element&, const Compute_t& invb) const
+              // Element& axmyin_precomp_b (Element&, const Element&, const Element&, const Compute_t& invb) const
 #include"modular-mulprecomp.inl"
 
               // -- axpy:   r <- a * x + y

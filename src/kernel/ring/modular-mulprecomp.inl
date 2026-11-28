@@ -139,6 +139,66 @@ mul_precomp_b
     return r = static_cast<Element>(rr);
 }
 
+template<typename ELEMENT = Element, typename COMPUTE_T = Compute_t, int s = sizeof(COMPUTE_T)>
+inline
+typename std::enable_if<SUITABLE_INTEGRAL_TYPES (ELEMENT, COMPUTE_T, s), Element&>::type
+axpy_precomp_b
+(Element& r, const Element& a, const Element& b, const Element& c, const Compute_t& invb) const {
+    Element t;
+    mul_precomp_b(t, a, b, invb);
+    return add(r, t, c);
+}
+
+template<typename ELEMENT = Element, typename COMPUTE_T = Compute_t, int s = sizeof(COMPUTE_T)>
+inline
+typename std::enable_if<SUITABLE_INTEGRAL_TYPES (ELEMENT, COMPUTE_T, s), Element&>::type
+axpyin_precomp_b
+(Element& r, const Element& a, const Element& b, const Compute_t& invb) const {
+    Element t;
+    mul_precomp_b(t, a, b, invb);
+    return addin(r, t);
+}
+
+template<typename ELEMENT = Element, typename COMPUTE_T = Compute_t, int s = sizeof(COMPUTE_T)>
+inline
+typename std::enable_if<SUITABLE_INTEGRAL_TYPES (ELEMENT, COMPUTE_T, s), Element&>::type
+maxpy_precomp_b
+(Element& r, const Element& a, const Element& b, const Element& c, const Compute_t& invb) const {
+    Element t;
+    mul_precomp_b(t, a, b, invb);
+    return sub(r, c, t);
+}
+
+template<typename ELEMENT = Element, typename COMPUTE_T = Compute_t, int s = sizeof(COMPUTE_T)>
+inline
+typename std::enable_if<SUITABLE_INTEGRAL_TYPES (ELEMENT, COMPUTE_T, s), Element&>::type
+maxpyin_precomp_b
+(Element& r, const Element& a, const Element& b, const Compute_t& invb) const {
+    Element t;
+    mul_precomp_b(t, a, b, invb);
+    return subin(r, t);
+}
+
+template<typename ELEMENT = Element, typename COMPUTE_T = Compute_t, int s = sizeof(COMPUTE_T)>
+inline
+typename std::enable_if<SUITABLE_INTEGRAL_TYPES (ELEMENT, COMPUTE_T, s), Element&>::type
+axmy_precomp_b
+(Element& r, const Element& a, const Element& b, const Element& c, const Compute_t& invb) const {
+    Element t;
+    mul_precomp_b(t, a, b, invb);
+    return sub(r, t, c);
+}
+
+template<typename ELEMENT = Element, typename COMPUTE_T = Compute_t, int s = sizeof(COMPUTE_T)>
+inline
+typename std::enable_if<SUITABLE_INTEGRAL_TYPES (ELEMENT, COMPUTE_T, s), Element&>::type
+axmyin_precomp_b
+(Element& r, const Element& a, const Element& b, const Compute_t& invb) const {
+    Element t;
+    mul_precomp_b(t, a, b, invb);
+    return sub(r, t, r);
+}
+
 #undef SUITABLE_INTEGRAL_TYPES
 /* -*- mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- */
 // vim:sts=4:sw=4:ts=4:et:sr:cino=>s,f0,{0,g0,(0,\:0,t0,+0,=s
