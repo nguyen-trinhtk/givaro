@@ -30,7 +30,7 @@ namespace Givaro
     inline ModularBalanced<double>::Element&
     ModularBalanced<double>::_reduce_product(Element& r, Element x) const
     {
-        Element q = __builtin_trunc(x * _invp);
+        Element q = static_cast<Element>(static_cast<int32_t>(x * _invp));
         x -= q * _p;
         NORMALISE(x);
         return r = x;

@@ -94,7 +94,7 @@ namespace Givaro {
     TMPL
     inline typename MOD::Element& MOD::_reduce_product (Element& r, Compute_t x) const
     {
-        Compute_t q = _floor(x * _invp);
+        Compute_t q = static_cast<Compute_t>(static_cast<int32_t>(x * _invp));
         x -= q * _pc;
         return r = Caster<Element>(REDUCE_HI(x, _pc));
     }
