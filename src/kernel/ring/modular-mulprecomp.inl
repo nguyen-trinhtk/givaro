@@ -119,7 +119,8 @@ inline
 typename std::enable_if<SUITABLE_INTEGRAL_TYPES (ELEMENT, COMPUTE_T, s), Residu_t>::type
 mul_precomp_b_without_reduction
 (Element& r, const Element& a, const Element& b, const Compute_t& invb) const {
-    Residu_t q = static_cast<Residu_t> ((static_cast<Compute_t>(a) * invb) >> (4*s));
+    Residu_t q = static_cast<Residu_t>(_precomp_mulhi(static_cast<Residu_t>(a), static_cast<Residu_t>(invb),
+                                                      std::integral_constant<bool, (s > 8)>()));
     Residu_t rr = static_cast<Residu_t>(a) * static_cast<Residu_t>(b) - q * _p;
     r = static_cast<Element>(rr);
     return rr;
@@ -134,9 +135,9 @@ inline
 typename std::enable_if<SUITABLE_INTEGRAL_TYPES (ELEMENT, COMPUTE_T, s), Element&>::type
 mul_precomp_b
 (Element& r, const Element& a, const Element& b, const Compute_t& invb) const {
-    Residu_t rr = mul_precomp_b_without_reduction (r, a, b, invb);
-    rr -= (rr >= _p) ? _p : 0;
-    return r = static_cast<Element>(rr);
+    const Residu_t rr = mul_precomp_b_without_reduction (r, a, b, invb);
+    const Residu_t t = static_cast<Residu_t>(rr - _p);
+    return r = static_cast<Element>((t < rr) ? t : rr);
 }
 
 template<typename ELEMENT = Element, typename COMPUTE_T = Compute_t, int s = sizeof(COMPUTE_T)>
@@ -198,6 +199,22 @@ axmyin_precomp_b
     mul_precomp_b(t, a, b, invb);
     return sub(r, t, r);
 }
+
+protected:
+static Compute_t _precomp_mulhi(const Compute_t a, const Compute_t b, std::false_type)
+{
+    return (a * b) >> (4*sizeof(Compute_t));
+}
+
+static Compute_t _precomp_mulhi(const uint64_t a, const uint64_t b, std::true_type)
+{
+    const uint64_t m = 0xFFFFFFFFu;
+    const uint64_t lh = (a & m) * (b >> 32);
+    const uint64_t hl = (a >> 32) * (b & m);
+    const uint64_t mid = (((a & m) * (b & m)) >> 32) + (lh & m) + (hl & m);
+    return (a >> 32) * (b >> 32) + (lh >> 32) + (hl >> 32) + (mid >> 32);
+}
+public:
 
 #undef SUITABLE_INTEGRAL_TYPES
 /* -*- mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- */
