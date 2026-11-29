@@ -9,11 +9,10 @@
 
 #ifndef __GIVARO_mong32_INL
 #define __GIVARO_mong32_INL
-#include <algorithm>
 
 // Element is unsigned
-#define REDUCE_HI(x) (x = std::min<Element>((x), (x) - _p))
-#define REDUCE_LO(x) (x = std::min<Element>((x), (x) + _p))
+#define REDUCE_HI(x) ((x) = ((x) - _p < (x)) ? (x) - _p : (x))
+#define REDUCE_LO(x) ((x) = ((x) + _p < (x)) ? (x) + _p : (x))
 
 namespace Givaro {
 
