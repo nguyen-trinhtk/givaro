@@ -184,7 +184,7 @@ namespace Givaro {
         Element abh, abl, pql, q;
         abh = a * b;
         abl = fma(a, b, -abh);
-        q = std::floor(abh*invp);
+        q = static_cast<Element>(static_cast<int32_t>(abh*invp));
         pql = fma (-q, p, abh);
         Element t = abl + pql;
         REDUCE(t, p);
@@ -193,7 +193,7 @@ namespace Givaro {
         const Element p = _p, invp = _invp;
         Element abh, abl, pql, pqh, q;
         mult_dekker(a, b, abh, abl);
-        q = std::floor(abh*invp);
+        q = static_cast<Element>(static_cast<int32_t>(abh*invp));
         mult_dekker(-q, p, pqh, pql);
         Element t = (abh + pqh) + (abl + pql);
         REDUCE(t, p);
@@ -218,7 +218,7 @@ namespace Givaro {
         Element abh, abl, pql, q;
         abh = a * b;
         abl = fma(a, b, -abh);
-        q = std::floor(abh*invp);
+        q = __builtin_floor(abh*invp);
         pql = fma (-q, p, abh);
         Element t = abl + pql;
         REDUCE(t, p);
@@ -227,7 +227,7 @@ namespace Givaro {
         const Element p = _p, invp = _invp;
         Element abh, abl, pql, pqh, q;
         mult_dekker(a, b, abh, abl);
-        q = std::floor(abh*invp);
+        q = __builtin_floor(abh*invp);
         mult_dekker(-q, p, pqh, pql);
         Element t = (abh + pqh) + (abl + pql);
         REDUCE(t, p);
